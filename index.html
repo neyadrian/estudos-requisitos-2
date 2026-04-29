@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Engenharia de Requisitos: Guia Interativo Completo</title>
+    
+    <!-- CSS Framework -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js Library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Tailwind Configuration & Custom Styles -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        warmbg: '#fbfaf8',
+                        textmain: '#2c2928',
+                        accent: '#0369a1', /* Sky 700 */
+                        accentlight: '#e0f2fe', /* Sky 100 */
+                        cardbg: '#ffffff',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* CSS Customizado para o Contêiner do Gráfico */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+            padding: 1rem;
+            background-color: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        }
+
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+
+        body {
+            background-color: #fbfaf8;
+            color: #2c2928;
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+
+        .interactive-card {
+            transition: all 0.2s ease-in-out;
+            cursor: pointer;
+        }
+
+        .interactive-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            border-color: #0369a1;
+        }
+
+        .active-tab {
+            background-color: #0369a1;
+            color: white;
+            border-color: #0369a1;
+        }
+
+        .inactive-tab {
+            background-color: #f3f4f6;
+            color: #4b5563;
+            border-color: #e5e7eb;
+        }
+        
+        .fade-in { animation: fadeIn 0.4s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Estilo para tabelas de métricas */
+        .metrics-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .metrics-table th, .metrics-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e5e7eb;
+            text-align: left;
+        }
+    </style>
+
+    <!-- Chosen Palette: Warm Neutrals with Sky Blue Accents (#0369a1). -->
+    <!-- Application Structure Plan: This updated SPA expands on the previous structure by adding dedicated sections for "Stakeholders" and "Quality Metrics". It now follows a comprehensive path: 1. Industry Context & Cost, 2. Stakeholders & Definitions, 3. Taxonomy & Measurable Metrics, 4. The 7-Step Professional Process, and 5. Advanced Elicitation Techniques. This ensures content from all 8 classes is synthesized logically for a professional engineering perspective. -->
+    <!-- Visualization & Content Choices: 
+         1. Cost of Error -> Bar Chart (Chart.js) -> Showing the 1x-100x jump.
+         2. Requirement Compositions -> Doughnut Chart (Chart.js) -> Visualizing RF vs RNF vs Business.
+         3. Metrics Table -> Goal: Compare/Inform -> Method: Interactive Grid. Justification: RNFs must be measurable.
+         4. Process -> Interactive Timeline.
+         5. Elicitation -> Tabbed detail cards.
+         NO SVG/Mermaid used. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="font-sans antialiased leading-relaxed">
+
+    <!-- Navegação -->
+    <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <span class="text-2xl mr-2">⚙️</span>
+                    <span class="font-bold text-xl text-accent">Engenharia de Requisitos Pro</span>
+                </div>
+                <div class="hidden lg:flex items-center space-x-6">
+                    <a href="#contexto" class="text-gray-600 hover:text-accent font-medium text-sm transition">Contexto</a>
+                    <a href="#stakeholders" class="text-gray-600 hover:text-accent font-medium text-sm transition">Stakeholders</a>
+                    <a href="#taxonomia" class="text-gray-600 hover:text-accent font-medium text-sm transition">Taxonomia</a>
+                    <a href="#processo" class="text-gray-600 hover:text-accent font-medium text-sm transition">Processo</a>
+                    <a href="#elicitacao" class="text-gray-600 hover:text-accent font-medium text-sm transition">Elicitação</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header Hero -->
+    <header class="bg-warmbg py-12 sm:py-20 border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="inline-block px-3 py-1 mb-4 text-xs font-bold tracking-widest text-accent uppercase bg-accentlight rounded-full">
+                Bacharelado em Engenharia de Software
+            </div>
+            <h1 class="text-4xl sm:text-6xl font-extrabold text-textmain tracking-tight mb-6">
+                O Guia Definitivo de <br><span class="text-accent">Engenharia de Requisitos</span>
+            </h1>
+            <p class="mt-4 max-w-3xl text-lg sm:text-xl text-gray-500 mx-auto">
+                "Não existe bom código para requisitos mal definidos." Transforme a incerteza do cliente em especificações técnicas de alta qualidade.
+            </p>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-24">
+
+        <!-- SEÇÃO 1: Contexto da Indústria e Custos (Aulas 01-02) -->
+        <section id="contexto" class="scroll-mt-24">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div>
+                    <h2 class="text-3xl font-bold text-textmain mb-6">🏭 Por que Projetos de Software Falham?</h2>
+                    <p class="text-gray-600 mb-6 leading-relaxed">
+                        Muitos acreditam que o problema está no código, mas a verdade técnica é que o erro nasce na comunicação. Bilhões são perdidos anualmente em sistemas que não atendem ao fluxo real do cidadão ou do negócio.
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+                        <div class="p-4 bg-white rounded-lg border-l-4 border-red-500 shadow-sm">
+                            <h4 class="font-bold text-gray-800">Mito do Setor</h4>
+                            <p class="text-xs text-gray-500">"O cliente não sabe o que quer."</p>
+                        </div>
+                        <div class="p-4 bg-white rounded-lg border-l-4 border-green-500 shadow-sm">
+                            <h4 class="font-bold text-gray-800">Verdade Técnica</h4>
+                            <p class="text-xs text-gray-500">Entender o problema é responsabilidade do engenheiro.</p>
+                        </div>
+                    </div>
+                    <div class="bg-accentlight p-6 rounded-xl border border-blue-200">
+                        <h4 class="font-bold text-accent mb-2">💰 O Fator Económico</h4>
+                        <p class="text-sm text-gray-700">Quanto mais tarde o erro é descoberto, maior o retrabalho. Um erro de requisito corrigido no pós-lançamento pode custar 100x mais.</p>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="costChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 2: Stakeholders e Definições (Aulas 02-03) -->
+        <section id="stakeholders" class="scroll-mt-24">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-textmain mb-4">👥 Stakeholders: Quem Define o Sucesso?</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">Requisitos não nascem do vácuo. Eles vêm de pessoas e sistemas com interesses distintos.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 interactive-card text-center">
+                    <div class="text-4xl mb-4">👤</div>
+                    <h3 class="font-bold text-gray-800">Utilizadores</h3>
+                    <p class="text-xs text-gray-500 mt-2">Focam na facilidade de uso e na execução das tarefas diárias.</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 interactive-card text-center">
+                    <div class="text-4xl mb-4">💼</div>
+                    <h3 class="font-bold text-gray-800">Gestores</h3>
+                    <p class="text-xs text-gray-500 mt-2">Interessados no ROI, prazos e conformidade com o negócio.</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 interactive-card text-center">
+                    <div class="text-4xl mb-4">👨‍💻</div>
+                    <h3 class="font-bold text-gray-800">Devs / Arquitetos</h3>
+                    <p class="text-xs text-gray-500 mt-2">Avaliam viabilidade técnica, custos e restrições de tecnologia.</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 interactive-card text-center">
+                    <div class="text-4xl mb-4">🔌</div>
+                    <h3 class="font-bold text-gray-800">Sistemas Externos</h3>
+                    <p class="text-xs text-gray-500 mt-2">Integrações que impõem restrições de formatos e protocolos.</p>
+                </div>
+            </div>
+
+            <div class="mt-12 grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-white p-8 rounded-xl border border-gray-200 shadow-sm">
+                    <h3 class="text-xl font-bold mb-4 text-accent">Necessidade vs Requisito</h3>
+                    <div class="space-y-4">
+                        <div class="p-3 bg-gray-50 rounded border-l-4 border-gray-300">
+                            <span class="text-xs font-bold text-gray-400 block uppercase">Necessidade (Mundo Real)</span>
+                            <p class="text-gray-700">"Preciso de controlar o stock para não perder vendas."</p>
+                        </div>
+                        <div class="p-3 bg-blue-50 rounded border-l-4 border-accent">
+                            <span class="text-xs font-bold text-accent block uppercase">Requisito (Engenharia)</span>
+                            <p class="text-gray-700">"O sistema deve emitir um alerta visual quando o stock for inferior a 10 unidades."</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white p-8 rounded-xl border border-gray-200 shadow-sm">
+                    <h3 class="text-xl font-bold mb-4 text-accent">Níveis de Sommerville</h3>
+                    <p class="text-sm text-gray-600 mb-4">Um requisito de utilizador é expandido num conjunto de requisitos de sistema.</p>
+                    <div class="space-y-3">
+                        <div class="flex items-center p-3 bg-warmbg rounded">
+                            <span class="font-bold text-accent mr-3">U</span>
+                            <span class="text-sm"><strong>Utilizador:</strong> Linguagem natural, alto nível.</span>
+                        </div>
+                        <div class="flex items-center p-3 bg-warmbg rounded">
+                            <span class="font-bold text-accent mr-3">S</span>
+                            <span class="text-sm"><strong>Sistema:</strong> Técnico, preciso, estruturado para o dev.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <hr class="border-gray-200">
+
+        <!-- SEÇÃO 3: Taxonomia e Métricas Não Funcionais (Aula 03-04) -->
+        <section id="taxonomia" class="scroll-mt-24">
+            <div class="mb-10">
+                <h2 class="text-3xl font-bold text-textmain mb-4">📊 Taxonomia e Métricas de Qualidade</h2>
+                <p class="text-gray-600">Requisitos não funcionais (RNFs) não podem ser vagos como "rápido" ou "bom". Eles exigem métricas quantitativas.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                <div class="chart-container">
+                    <canvas id="taxonomyChart"></canvas>
+                </div>
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                    <table class="metrics-table text-sm">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="text-accent">Propriedade</th>
+                                <th class="text-accent">Métrica Comum</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Velocidade</strong></td>
+                                <td>Transações/segundo, Tempo de Resposta.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Tamanho</strong></td>
+                                <td>Mbytes, Número de chips de memória.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Facilidade</strong></td>
+                                <td>Tempo de treino, número de janelas de ajuda.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Robustez</strong></td>
+                                <td>Tempo para reiniciar após falha, Prob. de corrupção.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Portabilidade</strong></td>
+                                <td>Percentagem de código dependente do SO.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="p-4 bg-red-50">
+                        <p class="text-xs text-red-800"><strong>Vilão da Qualidade: Ambiguidade.</strong> Substitua "sistema rápido" por "tempo de resposta inferior a 2 segundos".</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 4: Processo de Pressman (Aula 05) -->
+        <section id="processo" class="scroll-mt-24">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-bold text-textmain mb-4">🔄 As 7 Tarefas do Processo (Pressman)</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">O processo de ER é fundamental para garantir que a equipa construa o sistema certo. Clique nas fases para detalhar.</p>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+                <div class="flex flex-col md:flex-row">
+                    <div class="md:w-1/3 bg-gray-50 border-r border-gray-200 p-4 space-y-1" id="process-tabs">
+                        <!-- Gerado via JS -->
+                    </div>
+                    <div class="md:w-2/3 p-8 flex flex-col justify-center min-h-[350px] relative bg-white" id="process-content">
+                        <!-- Conteúdo injetado via JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <hr class="border-gray-200">
+
+        <!-- SEÇÃO 5: Elicitação: O Desafio do Tácito (Aulas 06-08) -->
+        <section id="elicitacao" class="scroll-mt-24">
+            <div class="mb-10 text-center md:text-left">
+                <h2 class="text-3xl font-bold text-textmain mb-4">🕵️ Elicitação: Investigando Além do Óbvio</h2>
+                <p class="text-lg text-gray-600 max-w-3xl">
+                    Utilizadores não sabem explicar tudo o que fazem. O conhecimento é muitas vezes **tácito** (implícito). Elicitar exige método e rigor.
+                </p>
+            </div>
+
+            <!-- Tab Navigation for Techniques -->
+            <div class="flex flex-wrap gap-2 mb-8" id="techniques-nav">
+                <button onclick="showTechnique('entrevista')" id="btn-entrevista" class="px-6 py-2 rounded-full border-2 transition-all font-bold active-tab">🎤 Entrevistas</button>
+                <button onclick="showTechnique('questionario')" id="btn-questionario" class="px-6 py-2 rounded-full border-2 transition-all font-bold inactive-tab">📋 Questionários</button>
+                <button onclick="showTechnique('observacao')" id="btn-observacao" class="px-6 py-2 rounded-full border-2 transition-all font-bold inactive-tab">👁️ Observação</button>
+                <button onclick="showTechnique('etnografia')" id="btn-etnografia" class="px-6 py-2 rounded-full border-2 transition-all font-bold inactive-tab">🌍 Etnografia</button>
+            </div>
+
+            <!-- Technique Detail Box -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-8 min-h-[400px]" id="technique-display">
+                <!-- Conteúdo injetado via JS -->
+            </div>
+
+            <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-6 bg-accentlight rounded-xl border border-blue-200">
+                    <h4 class="font-bold text-accent mb-2">💡 Escala de Likert (Aula 08)</h4>
+                    <p class="text-sm text-gray-700">Comum em questionários para quantificar opiniões. Ex: "De 1 a 5, quão fácil é realizar o registo?"</p>
+                </div>
+                <div class="p-6 bg-warmbg rounded-xl border border-gray-200">
+                    <h4 class="font-bold text-gray-800 mb-2">💡 Efeito Hawthorne (Aula 08)</h4>
+                    <p class="text-sm text-gray-600">Atenção! Utilizadores podem mudar o comportamento ao saberem que estão a ser observados. O analista deve ser discreto.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-textmain text-white py-12 px-4 mt-24">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="space-y-4">
+                <h3 class="text-xl font-bold">ER Master Pro</h3>
+                <p class="text-sm opacity-60">Aplicação interativa para suporte ao ensino de Engenharia de Software.</p>
+            </div>
+            <div class="space-y-4">
+                <h4 class="font-bold text-accent">Referências</h4>
+                <ul class="text-xs space-y-2 opacity-70">
+                    <li>Pressman: Eng. Software (Cap. 8)</li>
+                    <li>Sommerville: Eng. Software (Cap. 4)</li>
+                    <li>Vazquez: Eng. Requisitos (Cap. 7)</li>
+                </ul>
+            </div>
+            <div class="space-y-4">
+                <h4 class="font-bold text-accent">Dica de Ouro</h4>
+                <p class="text-xs italic opacity-80">"Investigue o contexto de uso real. O que o utilizador diz que faz é diferente do que ele realmente faz."</p>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto pt-8 mt-8 border-t border-gray-800 text-center text-xs opacity-40">
+            &copy; 2026 IFCE Campus Acopiara - Bacharelado em Engenharia de Software
+        </div>
+    </footer>
+
+    <script>
+        // --- DATA & CONTENT ---
+        const processPhases = [
+            { id: 'concepcao', name: 'Concepção', icon: '💡', desc: 'Entender o problema inicial e identificar stakeholders. Define-se o objetivo macro do sistema e o escopo inicial.', tasks: ['Identificar Stakeholders', 'Definir Objetivos Macro', 'Análise de Viabilidade'] },
+            { id: 'elicitacao', name: 'Elicitação', icon: '🕵️', desc: 'Processo ativo de descobrir os requisitos. Investigação intensiva para extrair necessidades explícitas e implícitas.', tasks: ['Entrevistas', 'Workshops', 'Observação Direta'] },
+            { id: 'elaboracao', name: 'Elaboração', icon: '📐', desc: 'Refinar e modelar os requisitos levantados. Transforma informações brutas em modelos estruturados (UML).', tasks: ['Casos de Uso', 'Diagramas de Classe', 'Cenários de Uso'] },
+            { id: 'negociacao', name: 'Negociação', icon: '🤝', desc: 'Resolver conflitos entre stakeholders e priorizar o que é crítico. Define-se o MVP (Produto Mínimo Viável).', tasks: ['Priorização MoSCoW', 'Gestão de Conflitos', 'Acordo de Escopo'] },
+            { id: 'especificacao', name: 'Especificação', icon: '📄', desc: 'Documentação formal dos requisitos. Cria-se o contrato técnico que guiará o desenvolvimento.', tasks: ['Documento de Requisitos', 'Histórias de Utilizador', 'Protótipos'] },
+            { id: 'validacao', name: 'Validação', icon: '✅', desc: 'Verificar se os requisitos refletem a necessidade real e se estão bem escritos (sem ambiguidades).', tasks: ['Revisões Técnicas', 'Walkthroughs', 'Protótipos de Validação'] },
+            { id: 'gestao', name: 'Gestão de Requisitos', icon: '🗂️', desc: 'Controlar as mudanças inevitáveis que ocorrem ao longo do projeto. Mantém a rastreabilidade.', tasks: ['Controlo de Mudanças', 'Rastreabilidade', 'Versionamento'] }
+        ];
+
+        const techniques = {
+            'entrevista': {
+                title: '🎤 Entrevistas Semiestruturadas',
+                focus: 'Aprofundamento qualitativo.',
+                context: 'Indicado quando o problema não está bem definido ou para stakeholders com conhecimento profundo.',
+                tips: ['Pratique a Escuta Ativa', 'Faça Reformulação (Paráfrase)', 'Evite Jargões Técnicos', 'O analista ouve mais do que fala'],
+                type: 'Qualitativo'
+            },
+            'questionario': {
+                title: '📋 Questionários (Surveys)',
+                focus: 'Escalabilidade e Quantificação.',
+                context: 'Úteis quando há grande número de utilizadores em localizações geográficas distintas.',
+                tips: ['Use perguntas fechadas para métricas', 'Use Escala de Likert', 'Evite perguntas tendenciosas', 'Foco na objetividade'],
+                type: 'Quantitativo'
+            },
+            'observacao': {
+                title: '👁️ Observação Direta',
+                focus: 'Comportamento e Contexto Real.',
+                context: 'Consiste em ver o utilizador a executar tarefas. Revela requisitos ocultos (tácitos).',
+                tips: ['Identifique gargalos físicos', 'Capture o contexto de uso', 'Observe interrupções do dia-a-dia', 'Registe tudo (foto/vídeo se permitido)'],
+                type: 'Contextual'
+            },
+            'etnografia': {
+                title: '🌍 Etnografia',
+                focus: 'Imersão Cultural.',
+                context: 'Uma imersão prolongada no ambiente para compreender a cultura e práticas sociais do trabalho.',
+                tips: ['Entenda interações implícitas', 'O analista torna-se parte do cenário', 'Foco na rotina social', 'Identifica processos manuais paralelos'],
+                type: 'Social/Cultural'
+            }
+        };
+
+        // --- APP LOGIC ---
+        document.addEventListener('DOMContentLoaded', () => {
+            initCharts();
+            initProcessList();
+            showTechnique('entrevista');
+        });
+
+        function initCharts() {
+            // Custo do Erro
+            const ctxCost = document.getElementById('costChart').getContext('2d');
+            new Chart(ctxCost, {
+                type: 'bar',
+                data: {
+                    labels: ['Requisitos', 'Projeto', 'Código', 'Lançamento'],
+                    datasets: [{
+                        label: 'Multiplicador de Custo',
+                        data: [1, 5, 10, 100],
+                        backgroundColor: ['#38bdf8', '#0284c7', '#0369a1', '#ef4444'],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { 
+                        title: { display: true, text: 'Custo Exponencial da Correção de Erros', font: { weight: 'bold' } },
+                        legend: { display: false }
+                    }
+                }
+            });
+
+            // Taxonomia
+            const ctxTax = document.getElementById('taxonomyChart').getContext('2d');
+            new Chart(ctxTax, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Funcionais (O Quê)', 'Não Funcionais (Como)', 'Negócio (Porquê)'],
+                    datasets: [{
+                        data: [50, 30, 20],
+                        backgroundColor: ['#0369a1', '#38bdf8', '#0c4a6e'],
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 10 } } }
+                    },
+                    cutout: '70%'
+                }
+            });
+        }
+
+        function initProcessList() {
+            const container = document.getElementById('process-tabs');
+            container.innerHTML = processPhases.map((phase, i) => `
+                <button onclick="selectProcessPhase('${phase.id}')" id="btn-${phase.id}" class="w-full text-left px-4 py-3 rounded-lg text-sm font-medium transition-all ${i === 0 ? 'bg-white shadow-sm border-l-4 border-accent text-accent' : 'text-gray-500 hover:bg-gray-100 border-l-4 border-transparent'}">
+                    <span class="mr-2">${phase.icon}</span> ${phase.name}
+                </button>
+            `).join('');
+            selectProcessPhase('concepcao');
+        }
+
+        function selectProcessPhase(id) {
+            const phase = processPhases.find(p => p.id === id);
+            const content = document.getElementById('process-content');
+            
+            // Update buttons
+            processPhases.forEach(p => {
+                const btn = document.getElementById(`btn-${p.id}`);
+                if (p.id === id) {
+                    btn.classList.add('bg-white', 'shadow-sm', 'border-l-4', 'border-accent', 'text-accent');
+                    btn.classList.remove('text-gray-500', 'hover:bg-gray-100', 'border-transparent');
+                } else {
+                    btn.classList.remove('bg-white', 'shadow-sm', 'border-l-4', 'border-accent', 'text-accent');
+                    btn.classList.add('text-gray-500', 'hover:bg-gray-100', 'border-transparent');
+                }
+            });
+
+            content.innerHTML = `
+                <div class="fade-in">
+                    <div class="text-6xl mb-6">${phase.icon}</div>
+                    <h3 class="text-3xl font-bold text-gray-800 mb-4">${phase.name}</h3>
+                    <p class="text-lg text-gray-600 mb-6 leading-relaxed">${phase.desc}</p>
+                    <div>
+                        <h4 class="text-xs font-bold text-accent uppercase tracking-wider mb-4">Atividades Principais:</h4>
+                        <div class="flex flex-wrap gap-2">
+                            ${phase.tasks.map(t => `<span class="px-3 py-1 bg-gray-100 text-gray-700 text-xs font-semibold rounded-full">${t}</span>`).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function showTechnique(key) {
+            const data = techniques[key];
+            const display = document.getElementById('technique-display');
+            
+            // Update Nav buttons
+            Object.keys(techniques).forEach(k => {
+                const btn = document.getElementById(`btn-${k}`);
+                if (k === key) {
+                    btn.classList.replace('inactive-tab', 'active-tab');
+                } else {
+                    btn.classList.replace('active-tab', 'inactive-tab');
+                }
+            });
+
+            display.innerHTML = `
+                <div class="fade-in grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                    <div>
+                        <div class="inline-block px-3 py-1 bg-accentlight text-accent text-xs font-bold rounded mb-4">${data.type}</div>
+                        <h3 class="text-3xl font-bold text-gray-800 mb-4">${data.title}</h3>
+                        <p class="text-accent font-semibold mb-2">Foco: ${data.focus}</p>
+                        <p class="text-gray-600 mb-6">${data.context}</p>
+                    </div>
+                    <div class="bg-gray-50 p-6 rounded-xl border border-gray-200">
+                        <h4 class="font-bold text-gray-800 mb-4 flex items-center">
+                            <span class="mr-2">💡</span> Boas Práticas e Dicas:
+                        </h4>
+                        <ul class="space-y-3">
+                            ${data.tips.map(tip => `
+                                <li class="flex items-start text-sm text-gray-600">
+                                    <span class="text-accent mr-2">✔</span>
+                                    ${tip}
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
